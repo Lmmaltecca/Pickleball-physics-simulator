@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101715">
+  <title>Rally Lab — Paddle Builder & Shot Physics</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23d3f66d'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%23101715'%3ER%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Rally Lab home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span>RALLY<span class="brand-light">LAB</span></span>
+      </a>
+      <div class="topbar-note"><span class="live-dot"></span> PICKLEBALL PERFORMANCE STUDIO</div>
+      <a class="topbar-link" href="#lab">THE LAB <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="eyebrow"><span class="eyebrow-line"></span> YOUR GAME, ENGINEERED</div>
+        <h1>Build your paddle.<br><span>Understand every shot.</span></h1>
+        <p>Dial in your setup, then put it through a 100-shot physics lab. Find your sweet spot, see your flight paths, and play with purpose.</p>
+        <div class="intro-meta">
+          <span><span class="meta-icon">01</span> CONFIGURE</span>
+          <span><span class="meta-icon">02</span> SIMULATE</span>
+          <span><span class="meta-icon">03</span> REFINE</span>
+        </div>
+      </section>
+
+      <section class="lab-layout" id="lab" aria-label="Paddle builder and shot physics lab">
+        <aside class="control-panel">
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">01 / SETUP</div>
+              <h2>Build your profile</h2>
+            </div>
+            <span class="panel-icon" aria-hidden="true">⌘</span>
+          </div>
+
+          <div class="control-section">
+            <div class="section-label"><span class="section-number">A</span> PLAYER PROFILE</div>
+            <label class="field-label" for="playStyle">Play style</label>
+            <select id="playStyle">
+              <option>Power Banger</option>
+              <option>Soft Dinker</option>
+              <option selected>All-Court</option>
+            </select>
+
+            <div class="range-heading">
+              <label class="field-label" for="swingSpeed">Swing speed</label>
+              <output id="swingSpeedValue" for="swingSpeed">42 MPH</output>
+            </div>
+            <input id="swingSpeed" type="range" min="30" max="55" value="42">
+            <div class="range-ends"><span>30 MPH</span><span>55 MPH</span></div>
+
+            <div class="range-heading consistency-heading">
+              <label class="field-label" for="consistency">Consistency</label>
+              <output id="consistencyValue" for="consistency">0.78</output>
+            </div>
+            <input id="consistency" type="range" min="0.40" max="0.95" step="0.01" value="0.78">
+            <div class="range-ends"><span>0.40</span><span>0.95</span></div>
+          </div>
+
+          <div class="control-section paddle-controls">
+            <div class="section-label"><span class="section-number">B</span> PADDLE BUILDER</div>
+            <label class="field-label" for="paddleShape">Shape</label>
+            <select id="paddleShape">
+              <option>Elongated</option>
+              <option selected>Hybrid</option>
+              <option>Wide-Body</option>
+            </select>
+
+            <div class="field-row">
+              <div>
+                <label class="field-label" for="coreMaterial">Core material</label>
+                <select id="coreMaterial">
+                  <option selected>Polymer</option>
+                  <option>Thermoformed</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="coreThickness">Core thickness</label>
+                <select id="coreThickness">
+                  <option>13mm</option>
+                  <option>14mm</option>
+                  <option selected>16mm</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="field-label" for="faceSurface">Face surface</label>
+            <select id="faceSurface">
+              <option selected>Raw Carbon Fiber</option>
+              <option>Fiberglass</option>
+            </select>
+            <div class="rule-note"><span aria-hidden="true">✓</span> USAPA size rule checked <span class="rule-size">24.0 in max</span></div>
+          </div>
+
+          <div class="control-section shot-controls">
+            <div class="section-label"><span class="section-number">C</span> SHOT DRILL</div>
+            <label class="field-label" for="shotType">Shot type</label>
+            <select id="shotType">
+              <option>Topspin Drive</option>
+              <option selected>Third-Shot Drop</option>
+              <option>Kitchen Reset</option>
+            </select>
+            <button id="runSimulation" class="run-button" type="button">
+              <span>Run 100-shot simulation</span><span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <p class="auto-note"><span class="auto-spark">✳</span> Results update as you build</p>
+          </div>
+        </aside>
+
+        <div class="results-column">
+          <section class="advice-card" aria-live="polite">
+            <div class="advice-icon" aria-hidden="true">✳</div>
+            <div class="advice-copy">
+              <div class="advice-label">HARDWARE MATCH <span id="fitPill">— / 100</span></div>
+              <p id="hardwareAdvice">Fine-tuning your setup…</p>
+            </div>
+            <span class="advice-chevron" aria-hidden="true">↗</span>
+          </section>
+
+          <section class="stats-grid" aria-label="Simulation statistics">
+            <div class="stat-card stat-primary">
+              <span class="stat-label">AVG. EXIT SPEED</span>
+              <strong id="avgSpeed">—</strong><span class="stat-unit">MPH</span>
+              <span class="stat-foot">BALL VELOCITY</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">AVG. SPIN</span>
+              <strong id="avgSpin">—</strong><span class="stat-unit">RPM</span>
+              <span class="stat-foot">ROTATION RATE</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">IN BOUNDS</span>
+              <strong id="inBounds">—</strong><span class="stat-unit">%</span>
+              <span class="stat-foot"><i class="legend-dot green"></i> CLEAN LANDINGS</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">NET FAULT</span>
+              <strong id="netFault">—</strong><span class="stat-unit">%</span>
+              <span class="stat-foot"><i class="legend-dot red"></i> BELOW 34 IN</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">OUT LONG</span>
+              <strong id="outLong">—</strong><span class="stat-unit">%</span>
+              <span class="stat-foot"><i class="legend-dot orange"></i> PAST BASELINE</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">POP-UP</span>
+              <strong id="popUp">—</strong><span class="stat-unit">%</span>
+              <span class="stat-foot"><i class="legend-dot purple"></i> HIGH AT THE NET</span>
+            </div>
+            <div class="stat-card stat-streak">
+              <span class="stat-label">LONGEST STREAK</span>
+              <strong id="longestStreak">—</strong><span class="stat-unit">SHOTS</span>
+              <span class="stat-foot">CONSECUTIVE IN BOUNDS</span>
+            </div>
+            <div class="stat-card stat-fit">
+              <span class="stat-label">PLAYER–PADDLE FIT</span>
+              <strong id="fitScore">—</strong><span class="stat-unit">/ 100</span>
+              <span class="stat-foot">HARDWARE SYNERGY</span>
+            </div>
+          </section>
+
+          <section class="visual-grid" aria-label="Paddle heatmap and shot trajectories">
+            <article class="visual-card paddle-card">
+              <div class="visual-heading">
+                <div><div class="eyebrow">02 / CONTACT</div><h2>Face map</h2></div>
+                <span class="visual-tag">100 IMPACTS</span>
+              </div>
+              <p class="visual-description">Contact distribution across your paddle face</p>
+              <div class="canvas-wrap paddle-canvas-wrap">
+                <canvas id="paddleCanvas" aria-label="Paddle face heatmap with shot impact locations"></canvas>
+                <div class="canvas-scale"><span>EDGE</span><span class="scale-gradient"></span><span>SWEET SPOT</span></div>
+              </div>
+              <div class="visual-footer"><span id="paddleDimensions">16.2 × 7.8 IN</span><span id="paddleSweetSpot">SWEET SPOT · —</span></div>
+            </article>
+
+            <article class="visual-card court-card">
+              <div class="visual-heading">
+                <div><div class="eyebrow">03 / FLIGHT</div><h2>Shot trajectories</h2></div>
+                <span class="visual-tag">44 FT COURT</span>
+              </div>
+              <p class="visual-description">Ball flight over the net · gravity + Magnus effect</p>
+              <div class="court-legend">
+                <span><i class="legend-dot green"></i> IN BOUNDS</span>
+                <span><i class="legend-dot red"></i> NET FAULT</span>
+                <span><i class="legend-dot orange"></i> OUT LONG</span>
+                <span><i class="legend-dot purple"></i> POP-UP</span>
+              </div>
+              <div class="canvas-wrap court-canvas-wrap">
+                <canvas id="courtCanvas" aria-label="Side view of a pickleball court showing 100 simulated ball trajectories"></canvas>
+              </div>
+              <div class="visual-footer"><span>BASELINE</span><span>NET · 34 IN</span><span>BASELINE</span></div>
+            </article>
+          </section>
+          <p class="disclaimer">A simplified physics model for exploration, not a prediction of tournament performance.</p>
+        </div>
+      </section>
+    </main>
+    <footer><span>RALLY<span class="brand-light">LAB</span></span><span>MADE FOR THE NEXT POINT.</span><span>44 FT · 20 FT · GAME ON</span></footer>
+  </div>
+</body>
+</html>
